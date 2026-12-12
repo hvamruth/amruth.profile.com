@@ -1,97 +1,652 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Loading...</title>
+<meta name="theme-color" content="#000000">
+
+<title>System Initialization // Loading</title>
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Segoe UI', sans-serif;
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-body{
-    height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background: linear-gradient(-45deg, #55B7A8, #7fd8c9, #3fa79a, #a0e5da);
-    background-size:400% 400%;
-    animation: gradientMove 10s ease infinite;
+body {
+    background: #050505;
+    color: #00ff41;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
 }
 
-@keyframes gradientMove{
-    0%{background-position:0% 50%;}
-    50%{background-position:100% 50%;}
-    100%{background-position:0% 50%;}
+/* LOADER */
+#loader-wrapper {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity .8s ease, visibility .8s ease;
 }
 
-.loader-container{
-    text-align:center;
-    color:white;
+#loader-wrapper.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
-.loader-container h1{
-    margin-bottom:20px;
-    letter-spacing:2px;
+/* MATRIX */
+#matrix-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: .35;
+    z-index: 1;
+    pointer-events: none;
 }
 
-.progress-bar{
-    width:300px;
-    height:12px;
-    background: rgba(255,255,255,0.3);
-    border-radius:20px;
-    overflow:hidden;
-    box-shadow:0 0 15px rgba(0,0,0,0.2);
+/* CRT */
+.crt-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            rgba(18,16,16,0) 50%,
+            rgba(0,0,0,.35) 50%
+        ),
+        radial-gradient(
+            circle,
+            rgba(0,0,0,0) 60%,
+            rgba(0,0,0,.85) 100%
+        );
+    background-size: 100% 4px, 100% 100%;
+    z-index: 2;
+    pointer-events: none;
 }
 
-.progress{
-    height:100%;
-    width:0%;
-    background: linear-gradient(90deg, #ffffff, #55B7A8);
-    border-radius:20px;
-    animation: load 3s ease forwards;
+/* TERMINAL */
+.terminal-container {
+    position: relative;
+    z-index: 3;
+    width: 90%;
+    max-width: 600px;
+    background: rgba(0,15,0,.88);
+    border: 1px solid #00ff41;
+    box-shadow:
+        0 0 20px rgba(0,255,65,.25),
+        inset 0 0 15px rgba(0,255,65,.15);
+    padding: 25px;
+    border-radius: 4px;
 }
 
-@keyframes load{
-    from{width:0%;}
-    to{width:100%;}
+.terminal-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid rgba(0,255,65,.4);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    font-size: .85rem;
+    letter-spacing: 1px;
 }
 
-.percentage{
-    margin-top:15px;
-    font-size:18px;
-    font-weight:bold;
+/* TITLE */
+.glitch-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 8px #00ff41;
+    animation: textFlicker 3s infinite alternate;
+}
+
+/* LOGS */
+#terminal-logs {
+    height: 140px;
+    overflow: hidden;
+    font-size: .9rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.log-line {
+    opacity: .9;
+    animation: logAppear .25s ease;
+    overflow-wrap: anywhere;
+}
+
+.log-line span.success {
+    color: #fff;
+    text-shadow: 0 0 5px #00ff41;
+}
+
+.log-line span.warning {
+    color: #ffe66d;
+}
+
+@keyframes logAppear {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: .9;
+        transform: translateY(0);
+    }
+}
+
+/* PROGRESS */
+.progress-wrapper {
+    width: 100%;
+    background: rgba(0,255,65,.1);
+    border: 1px solid #00ff41;
+    height: 22px;
+    padding: 2px;
+}
+
+#progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #00ff41;
+    box-shadow: 0 0 10px #00ff41;
+    transition: width .15s linear;
+}
+
+/* FOOTER */
+.status-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    font-size: .85rem;
+}
+
+.status-label {
+    opacity: .8;
+}
+
+/* TITLE ANIMATION */
+@keyframes textFlicker {
+    0%,19%,21%,23%,25%,54%,56%,100% {
+        opacity: 1;
+    }
+    20%,24%,55% {
+        opacity: .4;
+    }
+}
+
+/* RESPONSIVE */
+@media(max-width:600px) {
+
+    .terminal-container {
+        padding: 18px;
+    }
+
+    .glitch-title {
+        font-size: 1.05rem;
+        letter-spacing: 1.5px;
+    }
+
+    #terminal-logs {
+        font-size: .78rem;
+    }
+
+    .terminal-header,
+    .status-footer {
+        font-size: .72rem;
+    }
+
+}
+
+/* REDUCED MOTION */
+@media(prefers-reduced-motion:reduce) {
+
+    .glitch-title,
+    .log-line {
+        animation: none;
+    }
+
 }
 
 </style>
 </head>
+
 <body>
 
-<div class="loader-container">
-    <h1>Loading...</h1>
-    <div class="progress-bar">
-        <div class="progress"></div>
+<!-- MATRIX LOADER -->
+<div id="loader-wrapper">
+
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="crt-overlay"></div>
+
+    <div class="terminal-container">
+
+        <div class="terminal-header">
+            <span>ROOT@SERVER:~#</span>
+            <span>SYS.VER.4.09</span>
+        </div>
+
+        <div class="glitch-title" id="status-title">
+            ESTABLISHING CONNECTION...
+        </div>
+
+        <div id="terminal-logs"></div>
+
+        <div
+            class="progress-wrapper"
+            role="progressbar"
+            aria-label="System initialization"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progress-wrapper"
+        >
+
+            <div id="progress-bar"></div>
+
+        </div>
+
+        <div class="status-footer">
+
+            <span id="percentage-text">0%</span>
+
+            <span class="status-label" id="status-label">
+                INITIALIZING SYSTEM...
+            </span>
+
+        </div>
+
     </div>
-    <div class="percentage" id="percent">0%</div>
+
 </div>
 
 <script>
-let percent = 0;
-let counter = document.getElementById("percent");
 
-let interval = setInterval(() => {
-    percent++;
-    counter.innerText = percent + "%";
-    if(percent >= 100){
-        clearInterval(interval);
-        // Redirect after loading (optional)
-        // window.location.href = "index.html";
+(() => {
+
+"use strict";
+
+/* ELEMENTS */
+
+const canvas = document.getElementById("matrix-canvas");
+const ctx = canvas.getContext("2d");
+
+const loader = document.getElementById("loader-wrapper");
+
+const logs = document.getElementById("terminal-logs");
+
+const progressBar = document.getElementById("progress-bar");
+
+const percentage = document.getElementById("percentage-text");
+
+const progressWrapper = document.getElementById("progress-wrapper");
+
+const title = document.getElementById("status-title");
+
+const statusLabel = document.getElementById("status-label");
+
+
+/* CONFIGURATION */
+
+const FONT_SIZE = 14;
+
+const BOOT_DURATION = 8000;
+
+const REDIRECT_DELAY = 1000;
+
+const TARGET_PAGE = "index.html";
+
+const chars =
+"アaァAカbサBタcナCハdマDヤeャEラfワFガgザGダhバHパiイIィjキJシkチKニlヒLミmリMヰnギNジoヂOビpピPウqゥQクrスRツsヌSフtムTユuュUルvグVズwブWヅxプXエyェYケzセZテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const charArray = chars.split("");
+
+
+/* BOOT MESSAGES */
+
+const bootMessages = [
+
+    { progress: 3, message: "> Initializing secure socket layer..." },
+
+    { progress: 10, message: "> Loading system kernel modules..." },
+
+    { progress: 18, message: "> Checking memory allocation..." },
+
+    { progress: 26, message: "> Detecting hardware configuration..." },
+
+    { progress: 35, message: "> Establishing encrypted connection..." },
+
+    { progress: 44, message: "> Verifying authentication protocols..." },
+
+    { progress: 53, message: "> Scanning system directories..." },
+
+    { progress: 62, message: "> Loading interface components..." },
+
+    { progress: 71, message: "> Synchronizing system services..." },
+
+    { progress: 81, message: "> Checking network connectivity..." },
+
+    { progress: 90, message: "> Validating session integrity..." },
+
+    { progress: 97, message: "> System initialization.........." },
+
+    { progress: 100, message: "> System initialization complete" },
+
+];
+
+
+/* VARIABLES */
+
+let drops = [];
+
+let columns = 0;
+
+let lastMessage = -1;
+
+let startTime = null;
+
+let bootFrame = null;
+
+let matrixFrame = null;
+
+let finished = false;
+
+let redirectTimer = null;
+
+
+/* MATRIX CANVAS RESIZE */
+
+function resizeCanvas() {
+
+    const width = window.innerWidth;
+
+    const height = window.innerHeight;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = width * dpr;
+
+    canvas.height = height * dpr;
+
+    canvas.style.width = width + "px";
+
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    columns = Math.ceil(width / FONT_SIZE);
+
+    drops = Array.from(
+        { length: columns },
+        () => Math.random() * -100
+    );
+
+}
+
+
+/* MATRIX RAIN */
+
+function drawMatrix() {
+
+    if (finished) return;
+
+    if (!document.hidden) {
+
+        ctx.fillStyle = "rgba(0,0,0,0.07)";
+
+        ctx.fillRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
+        );
+
+        ctx.fillStyle = "#00ff41";
+
+        ctx.font = FONT_SIZE + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+
+            const character =
+                charArray[Math.floor(Math.random() * charArray.length)];
+
+            ctx.fillText(
+                character,
+                i * FONT_SIZE,
+                drops[i] * FONT_SIZE
+            );
+
+            if (
+                drops[i] * FONT_SIZE > window.innerHeight &&
+                Math.random() > 0.975
+            ) {
+
+                drops[i] = 0;
+
+            }
+
+            drops[i] += 0.8;
+
+        }
+
     }
-}, 30);
+
+    matrixFrame = requestAnimationFrame(drawMatrix);
+
+}
+
+
+/* TERMINAL LOGS */
+
+function addLog(message, type = "") {
+
+    const line = document.createElement("div");
+
+    line.className = "log-line";
+
+    const span = document.createElement("span");
+
+    span.textContent = message;
+
+    if (type) {
+        span.className = type;
+    }
+
+    line.appendChild(span);
+
+    logs.appendChild(line);
+
+    while (logs.children.length > 6) {
+
+        logs.removeChild(logs.firstElementChild);
+
+    }
+
+}
+
+
+/* UPDATE PROGRESS */
+
+function updateProgress(value) {
+
+    const current = Math.min(100, Math.floor(value));
+
+    progressBar.style.width = current + "%";
+
+    percentage.textContent = current + "%";
+
+    progressWrapper.setAttribute(
+        "aria-valuenow",
+        String(current)
+    );
+
+    bootMessages.forEach((item, index) => {
+
+        if (
+            current >= item.progress &&
+            index > lastMessage
+        ) {
+
+            lastMessage = index;
+
+            addLog(
+                item.message,
+                index === bootMessages.length - 1 ? "success" : ""
+            );
+
+        }
+
+    });
+
+}
+
+
+/* FINISH AND REDIRECT */
+
+function finishLoading() {
+
+    if (finished) return;
+
+    finished = true;
+
+    cancelAnimationFrame(bootFrame);
+
+    cancelAnimationFrame(matrixFrame);
+
+    updateProgress(100);
+
+    title.textContent = "ACCESS GRANTED";
+
+    statusLabel.textContent = "REDIRECTING...";
+
+    addLog("> Authentication successful.", "success");
+
+    addLog("> Encryption keys verified.", "success");
+
+    addLog("> Loading main interface...", "success");
+
+    addLog("> Redirecting to index.html...", "success");
+
+    loader.classList.add("fade-out");
+
+    redirectTimer = setTimeout(() => {
+
+        window.location.replace(TARGET_PAGE);
+
+    }, REDIRECT_DELAY);
+
+}
+
+
+/* BOOT ANIMATION */
+
+function boot(timestamp) {
+
+    if (finished) return;
+
+    if (startTime === null) {
+
+        startTime = timestamp;
+
+    }
+
+    const elapsed = timestamp - startTime;
+
+    const currentProgress = Math.min(
+        100,
+        (elapsed / BOOT_DURATION) * 100
+    );
+
+    updateProgress(currentProgress);
+
+    if (currentProgress >= 100) {
+
+        finishLoading();
+
+        return;
+
+    }
+
+    bootFrame = requestAnimationFrame(boot);
+
+}
+
+
+/* INITIALIZE SYSTEM */
+
+function startBoot() {
+
+    finished = false;
+
+    lastMessage = -1;
+
+    startTime = null;
+
+    logs.innerHTML = "";
+
+    progressBar.style.width = "0%";
+
+    percentage.textContent = "0%";
+
+    progressWrapper.setAttribute("aria-valuenow", "0");
+
+    title.textContent = "ESTABLISHING CONNECTION...";
+
+    statusLabel.textContent = "INITIALIZING SYSTEM...";
+
+    resizeCanvas();
+
+    matrixFrame = requestAnimationFrame(drawMatrix);
+
+    bootFrame = requestAnimationFrame(boot);
+
+}
+
+
+/* WINDOW RESIZE */
+
+window.addEventListener("resize", resizeCanvas);
+
+
+/* VISIBILITY CHANGE */
+
+document.addEventListener("visibilitychange", () => {
+
+    if (!document.hidden && !finished) {
+
+        if (!matrixFrame) {
+
+            matrixFrame = requestAnimationFrame(drawMatrix);
+
+        }
+
+    }
+
+});
+
+
+/* START */
+
+startBoot();
+
+})();
+
 </script>
 
 </body>
