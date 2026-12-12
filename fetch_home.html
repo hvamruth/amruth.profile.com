@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+
+<title>Loading Webpage</title>
+
+<style>
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* BODY */
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #050505;
+    font-family: Consolas, "Courier New", monospace;
+    overflow: hidden;
+    padding: 15px;
+}
+
+/* LOADING POPUP */
+.loading-popup {
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    background: rgba(0, 15, 5, 0.96);
+    border: 1px solid #00ff41;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0,255,65,0.2);
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.title {
+    color: #00ff41;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+.status {
+    color: #00ff41;
+    font-size: 11px;
+    white-space: nowrap;
+    animation: blink 1s infinite;
+}
+
+/* LOADING TEXT */
+.loading-text {
+    color: #a5ffb8;
+    font-size: 12px;
+    margin-bottom: 12px;
+    min-height: 15px;
+}
+
+/* PROGRESS CONTAINER */
+.progress-container {
+    width: 100%;
+    height: 7px;
+    background: #102014;
+    border: 1px solid #174d25;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* PROGRESS BAR */
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #00ff41;
+    box-shadow: 0 0 12px #00ff41;
+    transition: width 0.06s linear;
+}
+
+/* FOOTER */
+.footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    color: #00ff41;
+    font-size: 12px;
+}
+
+/* BLINK ANIMATION */
+@keyframes blink {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+
+    .loading-popup {
+        padding: 20px;
+    }
+
+    .title {
+        font-size: 12px;
+    }
+
+    .status {
+        font-size: 10px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="loading-popup">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <div class="title">
+            SYSTEM INITIALIZATION
+        </div>
+
+        <div class="status" id="status">
+            ● LOADING
+        </div>
+
+    </div>
+
+    <!-- LOADING MESSAGE -->
+    <div class="loading-text" id="loadingText">
+        Initializing system modules...
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div
+        class="progress-container"
+        role="progressbar"
+        aria-label="System initialization progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        id="progressContainer">
+
+        <div class="progress-bar" id="progressBar"></div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+
+        <span id="footerText">
+            PLEASE WAIT...
+        </span>
+
+        <span id="percentage">
+            0%
+        </span>
+
+    </div>
+
+</div>
+
+<script>
+
+/* CONFIGURATION */
+
+let progress = 0;
+
+const redirectURL = "home.html";
+
+const loadingSpeed = 60;
+
+const redirectDelay = 800;
+
+
+/* ELEMENTS */
+
+const progressBar = document.getElementById("progressBar");
+
+const percentage = document.getElementById("percentage");
+
+const loadingText = document.getElementById("loadingText");
+
+const status = document.getElementById("status");
+
+const footerText = document.getElementById("footerText");
+
+const progressContainer = document.getElementById("progressContainer");
+
+
+/* LOADING MESSAGES */
+
+const messages = [
+
+    "Initializing system modules...",
+
+    "Establishing secure connection...",
+
+    "Loading system resources...",
+
+    "Verifying security protocols...",
+
+    "Accessing main interface..."
+
+];
+
+
+/* UPDATE LOADING */
+
+const timer = setInterval(() => {
+
+    progress++;
+
+    /* UPDATE PROGRESS BAR */
+
+    progressBar.style.width = progress + "%";
+
+    percentage.textContent = progress + "%";
+
+    progressContainer.setAttribute(
+        "aria-valuenow",
+        progress
+    );
+
+
+    /* UPDATE LOADING MESSAGES */
+
+    if (progress === 1) {
+        loadingText.textContent = messages[0];
+    }
+
+    if (progress === 20) {
+        loadingText.textContent = messages[1];
+    }
+
+    if (progress === 40) {
+        loadingText.textContent = messages[2];
+    }
+
+    if (progress === 60) {
+        loadingText.textContent = messages[3];
+    }
+
+    if (progress === 80) {
+        loadingText.textContent = messages[4];
+    }
+
+
+    /* COMPLETION */
+
+    if (progress >= 100) {
+
+        clearInterval(timer);
+
+        progress = 100;
+
+        loadingBarComplete();
+
+    }
+
+}, loadingSpeed);
+
+
+/* LOADING COMPLETE */
+
+function loadingBarComplete() {
+
+    progressBar.style.width = "100%";
+
+    percentage.textContent = "100%";
+
+    loadingText.textContent =
+        "SYSTEM INITIALIZED SUCCESSFULLY";
+
+    status.textContent = "● COMPLETE";
+
+    status.style.animation = "none";
+
+    footerText.textContent = "ACCESS GRANTED";
+
+
+    /* REDIRECT */
+
+    setTimeout(() => {
+
+        window.location.replace(redirectURL);
+
+    }, redirectDelay);
+
+}
+
+</script>
+
+</body>
+</html>
